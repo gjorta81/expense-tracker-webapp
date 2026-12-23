@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Expense Tracker{% endblock %} | Expense Tracker</title>
+    <link rel="icon" type="image/svg" href="{{ url_for('static', filename='icons/favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <h1>
+                <span>💰</span>
+                Expense Tracker
+            </h1>
+            <ul>
+                <li><a href="{{ url_for('index') }}" class="{% if page == 'home' %}active{% endif %}">🏠 Home</a></li>
+                <li><a href="{{ url_for('expenses') }}" class="{% if page == 'expenses' %}active{% endif %}">📝 Expenses</a></li>
+                <li><a href="{{ url_for('categories') }}" class="{% if page == 'categories' %}active{% endif %}">📂 Categories</a></li>
+                <li><a href="{{ url_for('budgets') }}" class="{% if page == 'budgets' %}active{% endif %}">🎯 Budgets</a></li>
+                <li><a href="{{ url_for('reports') }}" class="{% if page == 'reports' %}active{% endif %}">📊 Reports</a></li>
+                <li><a href="{{ url_for('export_csv') }}" class="mobile-only btn-small btn-success">📥 Import</a></li>
+                <li><a href="{{ url_for('export_json') }}" class="mobile-only btn-small btn-primary">📤 Export</a></li>
+                <li><a href="{{ url_for('backup') }}" class="mobile-only btn-small btn-warning">💾 Backup</a></li>
+                <li><a href="{{ url_for('restore') }}" class="mobile-only btn-small btn-danger">🔄 Restore</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Container for page content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="card" style="margin-top: 30px; text-align: center; padding: 15px;">
+        <p class="text-muted text-sm">
+            Made with 💙 | Last synced: {% if synced %}{{ synced|format_date }}{% else %}Never{% endif %}
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='scripts/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

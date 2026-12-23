@@ -1,0 +1,28 @@
+{
+    "categories": [
+        {
+            "id": "FOOD",
+            "name": "Food & Dining",
+            "icon": "🍔",
+            "color": "#FFC300"
+        },
+        {
+            "id": "TRANS",
+            "name": "Transportation",
+            "icon": "🚗",
+            "color": "#4ECDC4"
+        },
+        {
+            "id": "UTILITY",
+            "name": "Utilities/Bills",
+            "icon": "💡",
+            "color": "#3498DB"
+        },
+        {
+            "id": "ENTERTAINMENT",
+            "name": "Entertainment",
+            "icon": "🎬",
+            "color": "#9B59B6"
+        }
+    ]
+}
