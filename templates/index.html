@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <!-- Welcome Section -->
+    <section class="welcome-section py-5 bg-white rounded-xl shadow-md mb-4">
+        <div class="container">
+            <div class="d-flex justify-between align-items-center flex-wrap gap-3">
+                <h2 class="text-xl font-semibold text-gray-800">Welcome Back, Explorer!</h2>
+                <button class="btn btn-primary" id="open-add-expense-modal">➕ Add New Expense</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Statistics Grid -->
+    <div class="stats-grid">
+        <!-- Total Spending Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="card-title">💰 Total Spent (Current Month)</div>
+            </div>
+            <div class="card-body text-center">
+                <div class="stat-value" id="total-spent">$0.00</div>
+                <div class="stat-label">This Month</div>
+            </div>
+            <div class="card-body pt-0 text-center">
+                <div class="stat-change negative">
+                    <span id="monthly-vs-last">$0.00 (-5.2%)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Status Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="card-title">🎯 Budget Remaining</div>
+            </div>
+            <div class="card-body text-center">
+                <div class="stat-value" id="budget-remaining">$500.00</div>
+                <div class="stat-label">Of $1500.00 Budgeted</div>
+            </div>
+            <div class="card-body pt-0">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="budget-progress-bar" style="width: 30%; background-color: var(--primary-color);"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Action/Quick Stat Card -->
+        <div class="stat-card">
+            <div class="card-header">
+                <div class="card-title">📊 Category Overview</div>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-xl font-bold">5 Categories Active</p>
+                <small class="text-secondary">Manage limits in Budgets section.</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions Section -->
+    <div class="card mt-5">
+        <div class="card-header">
+            <h3 class="card-title">Recent Transactions</h3>
+            <button class="btn btn-secondary btn-small" id="btn-refresh-transactions">🔄 Refresh</button>
+        </div>
+        <div class="card-body">
+            <div id="transaction-list" class="transaction-list">
+                <!-- Transaction items will be loaded here by JavaScript/AJAX -->
+                <div class="text-center py-5 empty-state">
+                    <span class="empty-state-icon">📄</span>
+                    <p class="empty-state-text">No expenses recorded yet.</p>
+                    <a href="#" class="btn btn-primary btn-small mt-3 block" id="start-tracking-link">Start Tracking Expenses →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Expense Modal (The new part) -->
+    <div id="add-expense-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">➕ Record New Expense</h3>
+                <span class="close-button" id="close-expense-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="add-expense-form">
+                    <div class="form-group">
+                        <label class="form-label">Amount ($)</label>
+                        <div class="input-with-icon">
+                            <span class="icon">$</span>
+                            <input type="number" id="expense-amount" class="form-control" required min="0.01" step="0.01" placeholder="e.g., 55.99" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" id="expense-date" class="form-control" required value="{{ current_date | format_date }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select id="expense-category" class="form-control" required>
+                            <option value="">Select a Category</option>
+                            <!-- Options will be dynamically loaded or populated from categories.json -->
+                            <option value="FOOD">🍔 Food & Dining</option>
+                            <option value="TRANS">🚗 Transportation</option>
+                            <option value="UTILITY">💡 Utilities/Bills</option>
+                            <option value="ENTERTAINMENT">🎬 Entertainment</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description / Notes</label>
+                        <input type="text" id="expense-description" class="form-control" placeholder="e.g., Groceries for the week">
+                    </div>
+                    
+                    <!-- Hidden fields for submission -->
+                    <input type="hidden" id="expense-amount-hidden">
+                    <input type="hidden" id="expense-date-hidden">
+                    <input type="hidden" id="expense-category-hidden">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="modal-btn-left" id="cancel-expense-modal">Cancel</button>
+                <button type="submit" class="modal-btn-right" id="submit-expense-btn">Record Expense</button>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize addExpense function to handle form submission and API call
+    document.addEventListener('DOMContentLoaded', function() {
+        const addExpenseForm = document.getElementById('add-expense-form');
+        const addExpenseModal = document.getElementById('add-expense-modal');
+        const openBtn = document.getElementById('open-add-expense-modal');
+        const closeBtn = document.getElementById('close-expense-modal');
+        const cancelBtn = document.getElementById('cancel-expense-modal');
+
+        // Function to show the modal
+        const showModal = () => {
+            addExpenseModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling background
+        };
+
+        // Function to hide the modal
+        const hideModal = () => {
+            addExpenseModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        // Event listeners
+        openBtn.addEventListener('click', showModal);
+        closeBtn.addEventListener('click', hideModal);
+        cancelBtn.addEventListener('click', hideModal);
+
+        // Bind form submission to the addExpense logic
+        if (addExpenseForm) {
+            addExpenseForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const amount = document.getElementById('expense-amount').value;
+                const date = document.getElementById('expense-date').value;
+                const category = document.getElementById('expense-category').value;
+                const description = document.getElementById('expense-description').value;
+
+                if (!amount || !date || !category) {
+                    alert("Please fill in all required fields (Amount, Date, Category).");
+                    return;
+                }
+
+                const expenseData = {
+                    amount: parseFloat(amount).toFixed(2), // Ensure correct formatting for backend
+                    date: date,
+                    category_id: category,
+                    description: description || "No description"
+                };
+
+                // Call the core function that handles the API interaction
+                await addExpense(expenseData); 
+
+                // On successful API call, clear form and close modal
+                addExpenseForm.reset();
+                hideModal();
+            });
+        }
+    });
+</script>
+{% endblock %}

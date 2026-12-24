@@ -1,1 +1,18 @@
-[]
+[
+    {
+        "id": 1,
+        "date": "2026-12-20",
+        "amount": 55.5,
+        "description": "Groceries for the week",
+        "category_id": "FOOD",
+        "timestamp": "2026-12-24T16:42:48.115711"
+    },
+    {
+        "id": 2,
+        "date": "2026-12-20",
+        "amount": 55.5,
+        "description": "Groceries for the week",
+        "category_id": "FOOD",
+        "timestamp": "2026-12-24T16:44:07.502120"
+    }
+]
